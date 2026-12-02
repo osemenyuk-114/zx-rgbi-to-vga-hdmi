@@ -17,12 +17,13 @@ set(EXECUTABLE_NAME "RGB_TO_VGA_HDMI")
 # =============================================================================
 
 # Board variant (pass -DBOARD=BOARD_XXX to override)
-# Supported: BOARD_36LJU22, BOARD_RP2040_ZERO
+# Supported: BOARD_36LJU22, BOARD_38LJU24, BOARD_RP2040_ZERO
 #            BOARD_11XGA24_1, BOARD_11XGA24_2,
 #            BOARD_09LJV23
 #
 if(NOT DEFINED BOARD)
     set(BOARD "BOARD_36LJU22")
+    # set(BOARD "BOARD_38LJU24")
     # set(BOARD "BOARD_RP2040_ZERO")
     # set(BOARD "BOARD_11XGA24_1")
     # set(BOARD "BOARD_11XGA24_2")
@@ -122,12 +123,7 @@ pico_generate_pio_header(${EXECUTABLE_NAME}
 
 # Modify the below lines to enable/disable output over UART/USB
 pico_enable_stdio_uart(${EXECUTABLE_NAME} 0)
-if(USB_KBD_ENABLE)
-    # USB port is in host mode — disable device-mode stdio entirely
-    pico_enable_stdio_usb(${EXECUTABLE_NAME} 0)
-else()
-    pico_enable_stdio_usb(${EXECUTABLE_NAME} $<BOOL:${SERIAL_MENU_ENABLE}>)
-endif()
+pico_enable_stdio_usb(${EXECUTABLE_NAME} $<BOOL:${SERIAL_MENU_ENABLE}>)
 
 # Add the standard include files to the build
 target_include_directories(${EXECUTABLE_NAME} PRIVATE
@@ -167,7 +163,6 @@ endif()
 if(SERIAL_MENU_ENABLE)
     target_compile_definitions(${EXECUTABLE_NAME} PRIVATE SERIAL_MENU_ENABLE)
 endif()
-
 
 # Add linker flag to print memory usage
 target_link_options(${EXECUTABLE_NAME} PRIVATE

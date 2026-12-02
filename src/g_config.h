@@ -9,7 +9,7 @@
 #include "pico.h"
 #include "pico/time.h"
 
-#define FW_VER "v1.8.3"
+#define FW_VER "v1.8.4"
 
 #if PICO_RP2350
 #define FW_VERSION FW_VER " (PICO 2)"
@@ -23,19 +23,38 @@
 #define GIT_REPO_URL_4 "tree/feat/6bit-color"
 
 #if defined(BOARD_36LJU22) || defined(BOARD_RP2040_ZERO)
+
 #define VIDEO_OUTPUT_AUTO_DETECT
 
 #ifdef BOARD_36LJU22
+
 #define HW_VERSION "36LJU22"
+
 #elif BOARD_RP2040_ZERO
+
 #define HW_VERSION "RP2040 Zero"
 #define WS2812_LED_ENABLE
+
 #endif
 
 #define DVI_PIN_D0 8
 #define DVI_PIN_CLK0 (DVI_PIN_D0 + 6)
 #define VGA_PIN_D0 DVI_PIN_D0
 #define CAP_PIN_D0 0
+#define OSD_BTN_UP 26
+#define OSD_BTN_DOWN 27
+#define OSD_BTN_SEL 28
+
+#elif defined(BOARD_38LJU24)
+
+#define HW_VERSION "38LJU24"
+#define VIDEO_OUTPUT_AUTO_DETECT
+#define DVI_PINS_REVERSED // DVI pins are in reverse order (D0 is the last pin, D5 is the first)
+#define DVI_PIN_D0 14
+#define DVI_PIN_CLK0 12
+#define VGA_PINS_SWAPPED // VGA R and B pins are swapped
+#define VGA_PIN_D0 DVI_PIN_CLK0
+#define CAP_PIN_D0 5
 #define OSD_BTN_UP 26
 #define OSD_BTN_DOWN 27
 #define OSD_BTN_SEL 28
@@ -84,18 +103,13 @@
 #endif
 
 // capture pins bit positions
-#define CAP_R1 0
-#define CAP_R0 1
-#define CAP_G1 2
-#define CAP_G0 3
-#define CAP_B1 4
-#define CAP_B0 5
+#define CAP_B0 0
+#define CAP_G0 1
+#define CAP_R0 2
+#define CAP_B1 3
+#define CAP_G1 4
+#define CAP_R1 5
 #define CAP_CS 6
-
-// capture GPIO pin numbers
-#define CAP_HS_PIN (CAP_PIN_D0 + CAP_HS)
-#define CAP_VS_PIN (CAP_PIN_D0 + CAP_VS)
-#define CAP_F_PIN (CAP_PIN_D0 + CAP_F)
 
 // PIO and SM for DVI
 #define PIO_DVI pio0
@@ -146,7 +160,6 @@ typedef struct settings_t
   int8_t delay;
   int16_t shX;
   int16_t shY;
-  uint8_t pin_inversion_mask;
   uint32_t crc;
 } settings_t;
 
@@ -166,6 +179,8 @@ typedef struct video_mode_t
   uint8_t v_back_porch;
   uint8_t sync_polarity;
   uint8_t div;
+  int16_t shX;
+  int16_t shY;
 } video_mode_t;
 
 extern video_mode_t *video_modes[VIDEO_MODE_MAX + 1];

@@ -314,15 +314,15 @@ void start_vga()
   // palette initialization
   for (int i = 0; i < 64; i++)
   {
-    uint8_t Ri = ((i % 4) != 0) ? (((i % 4) == 3) ? R_HIGH : R_LOW) : 0;
-    uint8_t Gi = (((i >> 2) % 4) != 0) ? ((((i >> 2) % 4) == 3) ? G_HIGH : G_LOW) : 0;
-    uint8_t Bi = (((i >> 4) % 4) != 0) ? ((((i >> 4) % 4) == 3) ? B_HIGH : B_LOW) : 0;
+    uint8_t Ri = ((i >> 5) & 1) ? R_HIGH : (((i >> 2) & 1) ? R_LOW : 0);
+    uint8_t Gi = ((i >> 4) & 1) ? G_HIGH : (((i >> 1) & 1) ? G_LOW : 0);
+    uint8_t Bi = ((i >> 3) & 1) ? B_HIGH : ((i & 1) ? B_LOW : 0);
 
     for (int j = 0; j < 64; j++)
     {
-      uint8_t Rj = ((j % 4) != 0) ? (((j % 4) == 3) ? R_HIGH : R_LOW) : 0;
-      uint8_t Gj = (((j >> 2) % 4) != 0) ? ((((j >> 2) % 4) == 3) ? G_HIGH : G_LOW) : 0;
-      uint8_t Bj = (((j >> 4) % 4) != 0) ? ((((j >> 4) % 4) == 3) ? B_HIGH : B_LOW) : 0;
+      uint8_t Rj = ((j >> 5) & 1) ? R_HIGH : (((j >> 2) & 1) ? R_LOW : 0);
+      uint8_t Gj = ((j >> 4) & 1) ? G_HIGH : (((j >> 1) & 1) ? G_LOW : 0);
+      uint8_t Bj = ((j >> 3) & 1) ? B_HIGH : ((j & 1) ? B_LOW : 0);
 
       palette[i][j] = ((uint16_t)(Rj | Gj | Bj | (NO_SYNC ^ video_mode.sync_polarity)) << 8) | Ri | Gi | Bi | (NO_SYNC ^ video_mode.sync_polarity);
     }

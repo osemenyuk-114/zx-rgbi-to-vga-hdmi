@@ -22,19 +22,6 @@ void print_byte_hex(uint8_t byte)
     printf("%02X", byte);
 }
 
-void binary_to_string(uint8_t value, bool mask_1, char *str)
-{
-    uint8_t binary = value;
-
-    for (int i = 0; i < 8; i++)
-    {
-        str[i] = binary & 0b10000000 ? (mask_1 ? 'X' : '1') : '0';
-        binary <<= 1;
-    }
-
-    str[8] = '\0';
-}
-
 uint32_t string_to_int(const char *value)
 {
     char *end;
@@ -65,7 +52,6 @@ void print_main_menu()
 
     printf("  f   set capture frequency\n");
     printf("  t   set capture delay and image position\n");
-    printf("  m   set pin inversion mask\n");
 
     printf("\n  p   show configuration\n");
     printf("  h   show help (this menu)\n");
@@ -147,17 +133,6 @@ void print_image_tuning_menu()
     printf("  k   shift image DOWN\n");
     printf("  j   shift image LEFT\n");
     printf("  l   shift image RIGHT\n\n");
-
-    printf("  p   show configuration\n");
-    printf("  h   show help (this menu)\n");
-    printf("  q   exit to main menu\n\n");
-}
-
-void print_pin_inversion_mask_menu()
-{
-    printf("\n      * Pin inversion mask *\n\n");
-
-    printf("  m   set pin inversion mask\n\n");
 
     printf("  p   show configuration\n");
     printf("  h   show help (this menu)\n");
@@ -302,14 +277,6 @@ void print_dividers()
     printf("\n");
 }
 
-void print_pin_inversion_mask()
-{
-    char binary_str[9];
-    binary_to_string(settings.pin_inversion_mask, false, binary_str);
-    printf("  Pin inversion mask .......... ");
-    printf("%s\n", binary_str);
-}
-
 void print_settings()
 {
     printf("\n");
@@ -323,7 +290,6 @@ void print_settings()
     print_capture_delay();
     print_x_offset();
     print_y_offset();
-    print_pin_inversion_mask();
     print_dividers();
     printf("\n");
 }
@@ -391,6 +357,9 @@ void handle_serial_menu()
                 if (video_out_type != settings.video_out_type && active_video_output != settings.video_out_type)
                 {
                     stop_video_output();
+                    // Update the horizontal and vertical shift values for the new video mode
+                    settings.shX = video_modes[settings.video_out_mode]->shX;
+                    settings.shY = video_modes[settings.video_out_mode]->shY;
                     start_video_output(settings.video_out_type);
                     // capture PIO clock divider needs to be adjusted for new system clock frequency set in start_video_output()
                     set_capture_frequency(settings.frequency);
@@ -459,6 +428,9 @@ void handle_serial_menu()
                 if (video_out_mode != settings.video_out_mode && active_video_output == settings.video_out_type)
                 {
                     stop_video_output();
+                    // Update the horizontal and vertical shift values for the new video mode
+                    settings.shX = video_modes[settings.video_out_mode]->shX;
+                    settings.shY = video_modes[settings.video_out_mode]->shY;
                     start_video_output(active_video_output);
                     // capture PIO clock divider needs to be adjusted for new system clock frequency set in start_video_output()
                     set_capture_frequency(settings.frequency);
@@ -691,108 +663,6 @@ void handle_serial_menu()
                 default:
                     break;
                 }
-
-                if (inchar == 'q')
-                {
-                    inchar = 'h';
-                    break;
-                }
-
-                inchar = 0;
-            }
-
-            break;
-        }
-
-        case 'm':
-        {
-            inchar = 'h';
-
-            while (1)
-            {
-                if (inchar != 'h')
-                    inchar = get_menu_input(10);
-
-                uint8_t pin_inversion_mask = settings.pin_inversion_mask;
-
-                switch (inchar)
-                {
-                case 'p':
-                    print_pin_inversion_mask();
-                    break;
-
-                case 'h':
-                    print_pin_inversion_mask_menu();
-                    break;
-
-                case 'm':
-                {
-                    char pin_inversion_mask_str[9] = "";
-                    int str_len = 0;
-
-                    printf("  Enter pin inversion mask: ");
-
-                    while (1)
-                    {
-                        inchar = get_menu_input(10);
-
-                        if ((inchar == '0' || inchar == '1') && str_len < 8)
-                        {
-                            printf("%c", inchar);
-                            pin_inversion_mask_str[str_len++] = inchar;
-                            pin_inversion_mask_str[str_len] = '\0';
-                        }
-                        else if (inchar == 8 || inchar == 127) // Backspace
-                        {
-                            if (str_len > 0)
-                            {
-                                str_len--;
-                                pin_inversion_mask_str[str_len] = '\0';
-                                printf("\b \b");
-                            }
-                        }
-                        else if (inchar == '\r' || inchar == '\n')
-                        {
-                            printf("\n");
-
-                            if (str_len > 0)
-                            {
-                                uint8_t pin_inversion_mask_int = 0;
-
-                                for (int i = 0; i < str_len; i++)
-                                {
-                                    pin_inversion_mask_int <<= 1;
-                                    pin_inversion_mask_int |= pin_inversion_mask_str[i] == '1' ? 1 : 0;
-                                }
-
-                                if (!(pin_inversion_mask_int & ~PIN_INVERSION_MASK))
-                                {
-                                    settings.pin_inversion_mask = pin_inversion_mask_int;
-                                    print_pin_inversion_mask();
-                                    break;
-                                }
-                            }
-
-                            // Reset for retry
-                            str_len = 0;
-                            pin_inversion_mask_str[0] = '\0';
-                            char allowed_mask[9];
-                            binary_to_string(PIN_INVERSION_MASK, true, allowed_mask);
-                            printf("  Allowed inversion mask ...... ");
-                            printf("%s\n", allowed_mask);
-                            printf("  Enter pin inversion mask: ");
-                        }
-                    }
-
-                    break;
-                }
-
-                default:
-                    break;
-                }
-
-                if (pin_inversion_mask != settings.pin_inversion_mask)
-                    set_pin_inversion_mask(settings.pin_inversion_mask);
 
                 if (inchar == 'q')
                 {

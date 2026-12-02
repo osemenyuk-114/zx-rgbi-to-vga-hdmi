@@ -20,7 +20,6 @@ settings_t default_settings = {
     .delay = DELAY_DEF,
     .shX = shX_DEF,
     .shY = shY_DEF,
-    .pin_inversion_mask = PIN_INVERSION_MASK_DEF,
     .crc = 0,
 };
 
@@ -50,12 +49,6 @@ void check_settings(settings_t *settings)
   if (settings->shY > shY_MAX ||
       settings->shY < shY_MIN)
     settings->shY = shY_DEF;
-
-  if (settings->pin_inversion_mask & ~PIN_INVERSION_MASK)
-  {
-    settings->pin_inversion_mask = PIN_INVERSION_MASK_DEF;
-    settings->scanlines_mode = false;
-  }
 
   settings->crc = calculate_settings_crc(settings);
 }

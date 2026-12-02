@@ -8,17 +8,6 @@
 #include "settings.h"
 #include "video_output.h"
 
-// Pin inversion mask bit positions for menu items
-static const uint8_t mask_bit_positions[] = {
-    CAP_CS,
-    CAP_R0,
-    CAP_R1,
-    CAP_G0,
-    CAP_G1,
-    CAP_B0,
-    CAP_B1,
-};
-
 // Main menu item indices
 #define MAIN_ITEM_OUTPUT 0
 #define MAIN_ITEM_CAPTURE 1
@@ -176,11 +165,9 @@ void osd_menu_update()
         else if (osd_menu.current_menu == MENU_TYPE_OUTPUT)
             max_items = 2; // Output menu: 0-2 (3 items: mode, scanlines, back)
         else if (osd_menu.current_menu == MENU_TYPE_CAPTURE)
-            max_items = 2; // Capture menu: 0-2 (3 items: freq, mask, back)
+            max_items = 1; // Capture menu: 0-1 (2 items: freq, back)
         else if (osd_menu.current_menu == MENU_TYPE_IMAGE_ADJUST)
             max_items = 4; // Image adjust menu: 0-4 (5 items: H-POS, V-POS, DELAY, RESET, BACK)
-        else if (osd_menu.current_menu == MENU_TYPE_MASK)
-            max_items = 7; // Mask menu: 0-7 (8 items: F, SSI, KSI, I, B, G, R, BACK)
         else if (osd_menu.current_menu == MENU_TYPE_ABOUT)
             max_items = 0; // About menu: 0 (1 item: BACK)
         else
@@ -302,6 +289,9 @@ void osd_menu_update()
                             osd_menu_state.original_video_mode != settings.video_out_mode)
                         {
                             stop_video_output();
+                            // Update the horizontal and vertical shift values for the new video mode
+                            settings.shX = video_modes[settings.video_out_mode]->shX;
+                            settings.shY = video_modes[settings.video_out_mode]->shY;
                             start_video_output(active_video_output);
                             // Adjust capture frequency for new system clock
                             set_capture_frequency(settings.frequency);
@@ -342,15 +332,11 @@ void osd_menu_update()
             }
             else if (osd_menu.current_menu == MENU_TYPE_CAPTURE)
             {                                // Capture submenu selection
-                uint8_t back_item_index = 2; // Always 3 items (freq, mask, back)
+                uint8_t back_item_index = 1; // Always 2 items (freq, back)
 
                 if (osd_menu_state.selected_item == back_item_index)
                 { // Back to Main
                     menu_changed = osd_menu_go_back();
-                }
-                else if (osd_menu_state.selected_item == 1)
-                { // Mask - open mask submenu
-                    menu_changed = osd_menu_enter_submenu(MENU_TYPE_MASK);
                 }
                 else
                 { // Other adjustable parameters (0)
@@ -383,23 +369,6 @@ void osd_menu_update()
                     osd_state.needs_redraw = true;
                 }
             }
-            else if (osd_menu.current_menu == MENU_TYPE_MASK)
-            {                                // Mask submenu selection
-                uint8_t back_item_index = 7; // 8 items: F, SSI, KSI, I, B, G, R, BACK
-
-                if (osd_menu_state.selected_item == back_item_index)
-                { // Back to Capture
-                    menu_changed = osd_menu_go_back();
-                }
-                else
-                { // Toggle the selected mask bit
-                    uint8_t bit_pos = mask_bit_positions[osd_menu_state.selected_item];
-                    uint8_t bit_mask = 1 << bit_pos;
-                    settings.pin_inversion_mask ^= bit_mask;
-                    set_pin_inversion_mask(settings.pin_inversion_mask);
-                    osd_state.needs_redraw = true;
-                }
-            }
             else if (osd_menu.current_menu == MENU_TYPE_ABOUT)
             { // About submenu - only BACK button
                 if (osd_menu_state.selected_item == 0)
@@ -418,7 +387,6 @@ void osd_menu_update()
 
             osd_buttons.sel_pressed = false;
         }
-
 
         osd_flush_render();
     }
@@ -555,7 +523,7 @@ static void render_capture_menu()
 {
     osd_text_print_centered(OSD_SUBTITLE_ROW, "CAPTURE SETTINGS", OSD_COLOR_SELECTED, OSD_COLOR_BACKGROUND, 0);
 
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < 2; i++)
     {
         uint8_t row = OSD_MENU_START_ROW + i;
         uint8_t color = OSD_COLOR_TEXT;
@@ -566,11 +534,9 @@ static void render_capture_menu()
         if (i == 0)
             osd_text_printf(row, 2, fg_color, bg_color, 0, "%-9s %lu", "FREQ", settings.frequency);
         else if (i == 1)
-            osd_text_printf(row, 2, fg_color, bg_color, 0, "%-9s %s", "MASK", ">");
-        else if (i == 2)
             osd_text_print(row, 2, "< BACK TO MAIN", fg_color, bg_color, 0);
 
-        if (i < 2 && i == osd_menu_state.selected_item && osd_menu_state.tuning_mode)
+        if (i < 1 && i == osd_menu_state.selected_item && osd_menu_state.tuning_mode)
             osd_text_set_char(row, 1, '>', fg_color, bg_color);
     }
 }
@@ -600,37 +566,6 @@ static void render_image_adjust_menu()
 
         if (i < 3 && i == osd_menu_state.selected_item && osd_menu_state.tuning_mode)
             osd_text_set_char(row, 1, '>', fg_color, bg_color);
-    }
-}
-
-static void render_mask_menu()
-{
-    osd_text_print_centered(OSD_SUBTITLE_ROW, "PIN INVERSION MASK", OSD_COLOR_SELECTED, OSD_COLOR_BACKGROUND, 0);
-
-    const char *mask_items[] = {
-        "F   (CSYNC)",
-        "G   (R0)",
-        "B   (R1)",
-        "I   (G0)",
-        "R   (G1)",
-        "KSI (B0)",
-        "SSI (B1)",
-    };
-
-    for (int i = 0; i < 8; i++)
-    {
-        uint8_t row = OSD_MENU_START_ROW + i;
-        uint8_t fg_color, bg_color;
-        menu_item_colors(i == osd_menu_state.selected_item, false, OSD_COLOR_TEXT, &fg_color, &bg_color);
-
-        if (i < 7)
-        {
-            uint8_t bit_pos = mask_bit_positions[i];
-            bool bit_value = (settings.pin_inversion_mask >> bit_pos) & 1;
-            osd_text_printf(row, 2, fg_color, bg_color, 0, "%-12s %s", mask_items[i], bit_value ? "ON" : "OFF");
-        }
-        else
-            osd_text_print(row, 2, "< BACK TO CAPTURE", fg_color, bg_color, 0);
     }
 }
 
@@ -680,10 +615,6 @@ void osd_update_text_buffer()
 
     case MENU_TYPE_IMAGE_ADJUST:
         render_image_adjust_menu();
-        break;
-
-    case MENU_TYPE_MASK:
-        render_mask_menu();
         break;
 
     case MENU_TYPE_ABOUT:

@@ -82,7 +82,6 @@ SCANLINES    ON/OFF          - Scanline filter (VGA only, certain modes)
 
 ```text
 FREQ      [value]            - Capture frequency (Hz)
-MASK      >                  - Pin inversion mask submenu
 < BACK TO MAIN
 ```
 
@@ -109,22 +108,6 @@ MASK      >                  - Pin inversion mask submenu
 **Toggle Parameters (MODE, SYNC):**
 
 - Press SEL to toggle between values
-
-### PIN INVERSION MASK
-
-```text
-F   (cs)        ON/OFF
-KSI (b0)        ON/OFF
-SSI (b1)        ON/OFF
-I   (g0)        ON/OFF
-R   (g1)        ON/OFF
-G   (r0)        ON/OFF
-B   (r1)        ON/OFF
-< BACK TO CAPTURE
-```
-
-- Press SEL on any signal to toggle inversion ON/OFF
-- Changes apply immediately and restart capture
 
 ### IMAGE ADJUST
 
@@ -156,7 +139,7 @@ BOARD     [board variant]
 https://github.com/
 osemenyuk-114/
 zx-rgbi-to-vga-hdmi/
-tree/6bit-color
+tree/feat/6bit-color
 
 < BACK TO MAIN
 ```

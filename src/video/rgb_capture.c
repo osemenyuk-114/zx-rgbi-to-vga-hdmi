@@ -96,17 +96,6 @@ int8_t set_capture_delay(int8_t delay)
   return settings.delay;
 }
 
-void set_pin_inversion_mask(uint8_t pin_inversion_mask)
-{
-  settings.pin_inversion_mask = pin_inversion_mask;
-
-  for (int i = CAP_PIN_D0; i < CAP_PIN_D0 + 7; i++)
-  {
-    gpio_set_inover(i, pin_inversion_mask & 1);
-    pin_inversion_mask >>= 1;
-  }
-}
-
 void __attribute__((hot)) __not_in_flash_func(dma_handler_capture())
 {
   int x = cap_x_s;
@@ -206,8 +195,6 @@ void start_capture()
   cap_active_buf_idx = 0;
   frame_count = 0;
 
-  uint8_t pin_inversion_mask = settings.pin_inversion_mask;
-
   // video timing variables measured in pixels
   h_sync_pulse_2 = 3 * (uint16_t)(settings.frequency / 1000000); // 3 µs - 1/2 of the H_SYNC pulse
   v_sync_pulse = 30 * (uint16_t)(settings.frequency / 1000000);  // 30 µs - V_SYNC pulse
@@ -217,9 +204,6 @@ void start_capture()
   {
     pio_gpio_init(PIO_CAP, i);
     gpio_set_input_hysteresis_enabled(i, true);
-    gpio_set_inover(i, pin_inversion_mask & 1);
-
-    pin_inversion_mask >>= 1;
   }
 
   // Initialize ring buffer address array

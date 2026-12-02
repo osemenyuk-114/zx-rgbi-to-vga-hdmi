@@ -284,9 +284,9 @@ void start_dvi()
   // color palette: 64 entries × 16 bytes {norm_lo, norm_hi, inv_lo, inv_hi}
   for (int c = 0; c < 64; c++)
   {
-    uint8_t R = ((c % 4) != 0) ? (((c % 4) == 3) ? 255 : 170) : 0;
-    uint8_t G = (((c >> 2) % 4) != 0) ? ((((c >> 2) % 4) == 3) ? 255 : 170) : 0;
-    uint8_t B = (((c >> 4) % 4) != 0) ? ((((c >> 4) % 4) == 3) ? 255 : 170) : 0;
+    uint8_t R = ((c >> 5) & 1) ? 255 : (((c >> 2) & 1) ? 170 : 0);
+    uint8_t G = ((c >> 4) & 1) ? 255 : (((c >> 1) & 1) ? 170 : 0);
+    uint8_t B = ((c >> 3) & 1) ? 255 : ((c & 1) ? 170 : 0);
     uint64_t normal = get_ser_diff_data(tmds_encoder(R), tmds_encoder(G), tmds_encoder(B));
     uint64_t inverted = normal ^ 0x0003ffffffffffffl;
     palette[c * 4 + 0] = (uint32_t)(normal);

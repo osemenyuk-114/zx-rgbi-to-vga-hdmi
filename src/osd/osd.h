@@ -11,10 +11,10 @@
 #define OSD_TEXT_BUFFER_SIZE (OSD_COLUMNS * OSD_ROWS)
 
 #define OSD_COLOR_BACKGROUND 0b00000000 // Black
-#define OSD_COLOR_TEXT 0b00111100       // Bright cyan
-#define OSD_COLOR_DIMMED 0b00010100     // Cyan
-#define OSD_COLOR_SELECTED 0b00111111   // Bright white
-#define OSD_COLOR_BORDER 0b00010101     // White
+#define OSD_COLOR_TEXT 0b00011000       // Bright cyan
+#define OSD_COLOR_DIMMED 0b00000011     // Cyan
+#define OSD_COLOR_SELECTED 0b00111000   // Bright white
+#define OSD_COLOR_BORDER 0b00000111     // White
 
 // Long-hold threshold used by OSD activation and release blocker.
 #define OSD_HOLD_US 1000000u

@@ -71,7 +71,6 @@ void loop()
 #endif
     handle_serial_menu();
 #endif
-
 }
 
 void __attribute__((weak)) setup1()

@@ -172,9 +172,9 @@ void draw_welcome_screen(video_mode_t video_mode)
     for (int x = 0; x < V_BUF_W; x++)
     {
       uint8_t i = ((9 * x) / h_visible_area) + (9 * j);
-      uint8_t R = (((i / 3) % 3) != 0) ? ((((i / 3) % 3) == 2) ? 0b00000011 : 0b00000001) : 0b00000000;
-      uint8_t G = (((i / 9) % 3) != 0) ? ((((i / 9) % 3) == 2) ? 0b00001100 : 0b00000100) : 0b00000000;
-      uint8_t B = ((i % 3) != 0) ? (((i % 3) == 2) ? 0b00110000 : 0b00010000) : 0b00000000;
+      uint8_t R = (((i / 3) % 3) != 0) ? ((((i / 3) % 3) == 2) ? 0b00100000 : 0b00000100) : 0b00000000;
+      uint8_t G = (((i / 9) % 3) != 0) ? ((((i / 9) % 3) == 2) ? 0b00010000 : 0b00000010) : 0b00000000;
+      uint8_t B = ((i % 3) != 0) ? (((i % 3) == 2) ? 0b00001000 : 0b00000001) : 0b00000000;
 
       *v_buf++ = R | G | B;
     }
@@ -199,9 +199,9 @@ void draw_welcome_screen_h(video_mode_t video_mode)
     for (int x = 0; x < V_BUF_W; x++)
     {
       uint8_t i = ((3 * x * video_mode.div) / video_mode.h_visible_area) + (3 * j);
-      uint8_t R = (((i / 3) % 3) != 0) ? ((((i / 3) % 3) == 2) ? 0b00000011 : 0b00000001) : 0b00000000;
-      uint8_t G = (((i / 9) % 3) != 0) ? ((((i / 9) % 3) == 2) ? 0b00001100 : 0b00000100) : 0b00000000;
-      uint8_t B = ((i % 3) != 0) ? (((i % 3) == 2) ? 0b00110000 : 0b00010000) : 0b00000000;
+      uint8_t R = (((i / 3) % 3) != 0) ? ((((i / 3) % 3) == 2) ? 0b00100000 : 0b00000100) : 0b00000000;
+      uint8_t G = (((i / 9) % 3) != 0) ? ((((i / 9) % 3) == 2) ? 0b00010000 : 0b00000010) : 0b00000000;
+      uint8_t B = ((i % 3) != 0) ? (((i % 3) == 2) ? 0b00001000 : 0b00000001) : 0b00000000;
 
       *v_buf++ = R | G | B;
     }
@@ -247,5 +247,5 @@ void draw_no_signal(video_mode_t video_mode)
 
   for (int row = 0; row < 14; ++row)
     for (int col = 0; col < 114; ++col)
-      v_buf[(y + row) * V_BUF_W + x + col] = (nosignal[row][col] == 'x') ? 0x15 : 0x00;
+      v_buf[(y + row) * V_BUF_W + x + col] = (nosignal[row][col] == 'x') ? 0x07 : 0x00;
 }
